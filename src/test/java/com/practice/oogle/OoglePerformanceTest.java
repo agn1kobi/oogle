@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OoglePerformanceTest {
 
     @Test
-    @Disabled("Enable when comparing implementations")
     void compareBasicAndIndexedSearchSpeed() {
         Oogle basic = new OogleBasic();
         Oogle indexed = new OogleIndexed();

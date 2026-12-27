@@ -19,6 +19,14 @@ public final class Page {
         return content;
     }
 
+    public boolean hasBlankUrl() {
+        return url == null || url.isBlank();
+    }
+
+    public boolean hasBlankContent() {
+        return content == null || content.isBlank();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
