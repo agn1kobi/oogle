@@ -1,90 +1,54 @@
-# Exercise 5: Oogle, a search engine in two versions
+# Oogle Practice Skeleton
 
-⏱️ 10 min reading · 50 min coding · 10 min review
+Practice scaffold for a search-engine style coding exercise.
 
-## The engine
+## Included
 
-Oogle stores text documents and finds the ones that match a query.
-You build it **twice**, behind the same interface:
+- `Oogle` service interface
+- `Page` model
+- `OogleBasic` linear-search implementation
+- `OogleIndexed` indexed-search implementation (faster approach)
+- Shared contract tests that run against both implementations
 
-1. **`BasicOogle`**: the simplest correct version. Searching may look at every document.
-2. **`FastOogle`**: the same behaviour, built to stay fast when it holds a million documents.
+## Run tests
 
-Both versions must pass the same tests. Get `BasicOogle` working first, then build `FastOogle`.
-
-## Words
-
-- A document's text and a query are both split into **words**.
-- A word is a run of letters or digits (`Character.isLetterOrDigit`). Everything else separates words.
-- Matching ignores case: `"Java"`, `"JAVA"` and `"java"` are the same word.
-
-## Operations
-
-- `add(id, text)`: store a document. Fails if a document with that id is already stored.
-- `remove(id)`: delete a document. Fails if no document has that id.
-- `search(query)`: return the ids of the documents that contain **every** word of the query.
-  - Order them by **score**, highest first. A document's score is the number of times the query's words appear in it.
-    A word that appears twice in the query still counts once.
-  - Break ties by id, in alphabetical order.
-  - A query with no words returns an empty list.
-
-## API
-
-The tests in `src/test/java` call the engine exactly like this. Make them compile, then make them pass.
-
-```java
-public interface SearchEngine {
-    void add(String id, String text);         // IllegalArgumentException if the id is already stored
-    void remove(String id);                   // NoSuchElementException if no document has this id
-    List<String> search(String query);        // ids, best match first
-}
-
-public class BasicOogle implements SearchEngine { public BasicOogle() ... }
-public class FastOogle  implements SearchEngine { public FastOogle()  ... }
+```bash
+mvn test
 ```
 
-- Put everything in the default package (no `package` line), next to the tests.
-- A failed call changes nothing.
-- **Performance (`FastOogle` only):**
-  - `search` must not look at every document. Its cost may depend on how many documents contain the query's words,
-    but not on how many documents are stored.
-  - `add` and `remove` may cost as much as the document's length, but no more.
-  - Some tests store a million documents and will time out if this isn't true. `BasicOogle` skips those tests.
+## Next practice steps
 
-## Example
+1. Start with `size()` and basic add/find behavior.
+2. Extend validation rules.
+3. Improve indexed performance and compare with your own performance test.
 
-```
-1.  add("d1", "Java streams and Java records")
-2.  add("d2", "Records in Java 21")
-3.  add("d3", "Python streams")
 
-4.  search("java")              → [d1, d2]       (d1 scores 2, d2 scores 1)
-5.  search("java records")      → [d1, d2]       (d1: 2+1 = 3, d2: 1+1 = 2)
-6.  search("streams")           → [d1, d3]       (both score 1, so by id)
-7.  search("JAVA, streams!")    → [d1]           (only d1 has both words)
-8.  search("java java")         → [d1, d2]       (same as step 4)
-9.  search("rust")              → []
-10. search("  ...  ")           → []             (no words)
+-------------
+Summary 
+You are working on a light-weight site search tool, similar to a search engine. Someone has decided to codename it Oogle. 
 
-11. remove("d1")
-12. search("java")              → [d2]
-13. remove("d1")                → fails, d1 is not stored
-14. add("d2", "anything")       → fails, d2 is already stored
-15. add("d1", "Kotlin")                          (an id can be reused after remove)
-16. search("kotlin")            → [d1]
-```
-
-## Rules for you
-
-- Java 17 or 21, plain project, no frameworks.
-- Internet allowed (docs, Baeldung), no AI.
-- Readable code first. Tests are a bonus.
-- Write down any questions you'd ask the interviewer. Asking them is part of the exercise.
-- Think about what the two versions can share, and what they shouldn't.
-
-## How to run it
-
-1. Open this folder in IntelliJ (File → Open), it's a Maven project.
-2. 10 min reading, then 50 min coding.
-3. Don't open the chat until the timer rings, except to ask the interviewer a question.
-4. Then paste the code (or say "done") for the 10-minute review.
+The project is being run iteratively and you have been asked to make two implementations of the search engine: 
+a basic one, intended to get the project up and running, which probably uses some sort of linear sweep through the data 
+a higher-performing version, which can be delivered later, based on lessons learned from the original, and attempting at least a ten-fold performance improvement 
+It is expected that this search will be run on hardware that is not very fast, but has enough memory to hold all the pages that need searching up to four times over. Imagine that this will run on some sort of low-speed embedded device which doesn't have the latest frameworks or the ability to install them. You expect the algorithm to be used for over 1000 pages and a very wide range of searches. 
+The interface has already been defined for you, as have unit tests. The objective of the exercise is to complete the basic search and, then move on to an alternative algorithm/implementation that will run faster. The unit tests will all pass if your algorithm is correct. 
+Managing the Code 
+Make any code changes you wish to any of the files in the project but please do not: 
+Remove any unit test scenarios (you can refactor if necessary, but keep the test cases) 
+Change the interface to the search service - "Oogle" 
+Bring in any third party libraries - this should all be done using core Java 
+Above all else, please ensure your code is readable and of a quality that you consider suitable for production. 
+There are comments in the existing code that should explain what is already there and why. You can add methods, fields and other classes as you see fit. 
+Note: a solution to this should be possible in a few dozen lines of code. You also don't need to build a UI - the unit tests are all you need to demonstrate a working solution. Use Cases 
+The unit tests illustrate using the Oogle service and what's expected. The JavaDoc explains the semantics of the API. Here are some useful facts about the service you must implement to satisfy Oogle: 
+This will only be run single-threaded 
+Some sort of "web crawler" (external) will find pages, capture their Url and their content and call Oogle.add with a Page object. The url and content of the page must not be blank. The content of the page will be a string containing words, separated only by spaces, commas and full stops. You do not need to worry about any punctuation other than spaces, commas and full stops. 
+A search via Oogle.find will return all matching pages where all search words are present (an AND search). Searches are not case-sensitive. 
+It is not valid to search for an empty or null word. 
+Implementation Order 
+Please implement OogleBasic first. Focus on readability and getting all the unit tests to pass. Keep it simple. Please implement the size() method first. 
+When you are ready to move to the next version, you may find some of your code can be copied and pasted from your original: this duplication is ok, though may represent an opportunity to restructure things. 
+To compare the performance of the two versions see the performanceTest unit test case, whose output to the console tells you how long 1000 searches take. You should be able to achieve a 10-fold performance improvement or better. For simplicity this performance test is repeating the same searches on a small number of pages. Your optimisation should account for the possibility of many many more pages and a wider variety of search terms. If the performance test is slowing you down then add @Ignore to it when you don't need it. 
+One Test Suite Two Classes 
+See the comments in the test suite to see how it manages to run the same set of tests for both your implementations. 
+Run the complete set of tests often. Feel free to add unit tests or create other unit test classes for anything else in the project.
